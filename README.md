@@ -2,7 +2,7 @@
 
 משחק מירוצים קליל בדפדפן: מבט־על על מסלול רחוב ניאון בהשראת לאס וגאס. בוחרים נהג מתוך 8 דמויות בדיוניות, בוחרים אורך מירוץ (3 / 5 / 10 הקפות), מתחרים מול 7 מכוניות שמנהל המחשב ונכנסים ללוח המובילים המשותף.
 
-- 🎮 **קישור למשחק:** https://YOUR_PROJECT_ID.web.app *(יעודכן אחרי הפרסום)*
+- 🎮 **קישור למשחק:** https://my-app-b0176.web.app
 - 📄 **תכנון:** [PRD.md](PRD.md)
 - 🤖 **הנחיות לסוכן:** [CLAUDE.md](CLAUDE.md)
 
@@ -38,7 +38,7 @@ npx serve public
 2. **Authentication → Sign-in method** → מפעילים **Anonymous**.
 3. **Firestore Database** → Create database (Production mode).
 4. **Project settings → Your apps** → מוסיפים Web app ומעתיקים את `firebaseConfig` אל `public/js/config.js`.
-5. מחליפים את `YOUR_FIREBASE_PROJECT_ID` בקובץ `.firebaserc` במזהה הפרויקט.
+5. מזהה הפרויקט מוגדר בקובץ `.firebaserc`.
 6. מהמחשב:
 ```bash
 npm install -g firebase-tools

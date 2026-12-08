@@ -1,12 +1,10 @@
-// Paste the web app config from the Firebase console here:
-// Project settings → General → Your apps → SDK setup and configuration → Config
-// (These values aren't secret: security comes from firestore.rules.)
-// As long as the values stay "YOUR_...", the game runs in local mode (localStorage).
+// Firebase web app config (from the Firebase console).
+// These values aren't secret: data access is protected by firestore.rules.
 export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAqaP6gJOEn8QYPenie5wfASU7Lz7tuAxI",
+  authDomain: "my-app-b0176.firebaseapp.com",
+  projectId: "my-app-b0176",
+  storageBucket: "my-app-b0176.firebasestorage.app",
+  messagingSenderId: "794692558096",
+  appId: "1:794692558096:web:caba2d80618742f245d995"
 };

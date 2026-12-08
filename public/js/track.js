@@ -2,14 +2,14 @@
 // Defined by control points → smoothed with Catmull-Rom → resampled at a fixed spacing.
 
 const CONTROL = [
-  [400, 1600], [1500, 1600], [2600, 1600],              // "The Strip" – main straight
+  [1350, 1600], [2000, 1600], [2600, 1600],             // "The Strip" – main straight (start mid-way)
   [2900, 1520], [2970, 1250], [2820, 1030],              // Turn 1–2
   [2520, 960], [2360, 810], [2500, 660],                 // chicane
   [2800, 570], [2930, 380], [2780, 200], [2470, 240],    // hairpin
   [2000, 400], [1400, 400], [900, 360],                  // back straight
   [600, 250], [340, 340], [250, 640],                    // turn at the top-left corner
-  [450, 860], [720, 920], [810, 1110], [610, 1260],      // S
-  [320, 1340], [240, 1540]
+  [450, 840], [720, 900], [810, 1080], [600, 1220],      // S
+  [330, 1250], [210, 1430], [400, 1600], [800, 1600]
 ];
 
 export const HALF_WIDTH = 85;   // half the asphalt width
@@ -197,7 +197,7 @@ export function renderTrack(scale = 1) {
   }
 
   // inscription on the main straight
-  const t = pointAt(Math.round(TRACK.N * 0.06) + 60);
+  const t = pointAt(70);
   ctx.save();
   ctx.translate(t.x, t.y); ctx.rotate(t.h);
   ctx.font = 'bold 64px Rubik, sans-serif';

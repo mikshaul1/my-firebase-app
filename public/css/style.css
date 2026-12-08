@@ -14,7 +14,7 @@
 html, body {
   margin: 0;
   height: 100%;
-  background: radial-gradient(ellipse at top, #2a1060 0%, var(--bg) 60%) fixed;
+  background: var(--bg) radial-gradient(ellipse at top, #2a1060 0%, var(--bg) 60%) fixed;
   color: var(--text);
   font-family: 'Rubik', system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
@@ -207,6 +207,13 @@ input[type=text]:focus { box-shadow: 0 0 16px rgba(255,46,136,.6); }
 .overlay[hidden] { display: none; }
 
 @media (max-width: 560px) {
+  .drivers { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .driver { padding: 8px; gap: 4px; }
+  .driver .num { width: 30px; height: 30px; border-radius: 8px; font-size: .85rem; }
+  .driver .name { font-size: .85rem; }
+  .driver .team { font-size: .7rem; }
+  .stat { grid-template-columns: 40px 1fr; font-size: .65rem; gap: 4px; }
+  .screen { padding: 16px 10px; }
   .controls-help { grid-template-columns: 1fr; }
   .stats b { font-size: 1.1rem; }
   .hide-sm { display: none; }

@@ -107,8 +107,8 @@ export class Race {
     this.canvas.width = Math.round(w * dpr);
     this.canvas.height = Math.round(h * dpr);
     this.dpr = dpr;
-    // zoom: show about 1000 world units along the short side
-    this.zoom = Math.max(w, h * 1.2) / 1300 + Math.min(w, h) / 2600;
+    // zoom by screen diagonal – a phone sees a similar slice of track to a desktop
+    this.zoom = Math.max(0.5, Math.min(1.3, Math.hypot(w, h) / 1400));
     const m = $('#minimap');
     this.miniScale = Math.min(m.width / (TRACK.bounds.maxX - TRACK.bounds.minX), m.height / (TRACK.bounds.maxY - TRACK.bounds.minY));
   }

@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validNickname(n) {
+      return n is string && n.size() >= 2 && n.size() <= 16;
+    }
+
+    // Profile: nickname only, each user writes only their own document
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nickname', 'createdAt'])
+        && validNickname(request.resource.data.nickname)
+        && request.resource.data.createdAt == request.time;
+      allow delete: if false;
+    }
+
+    // Race results: public leaderboard, create-only
+    match /scores/{scoreId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['uid', 'nickname', 'laps', 'totalTimeMs', 'bestLapMs', 'position', 'driverId', 'createdAt'])
+        && request.resource.data.keys().hasAll(
+             ['uid', 'nickname', 'laps', 'totalTimeMs', 'bestLapMs', 'position', 'driverId', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && validNickname(request.resource.data.nickname)
+        && request.resource.data.laps in [3, 5, 10]
+        && request.resource.data.totalTimeMs is int
+        && request.resource.data.bestLapMs is int
+        // a lap can't take less than 8 seconds or more than 10 minutes
+        && request.resource.data.bestLapMs >= 8000
+        && request.resource.data.totalTimeMs >= request.resource.data.laps * 8000
+        && request.resource.data.totalTimeMs <= request.resource.data.laps * 600000
+        && request.resource.data.bestLapMs * request.resource.data.laps <= request.resource.data.totalTimeMs
+        && request.resource.data.position is int
+        && request.resource.data.position >= 1 && request.resource.data.position <= 8
+        && request.resource.data.driverId is string && request.resource.data.driverId.size() <= 20
+        && request.resource.data.createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

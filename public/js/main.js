@@ -138,4 +138,3 @@ $('#lb-back').addEventListener('click', () => show(state.lbFrom === 'leaderboard
 
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
 renderDrivers();
-if (location.search.includes('debug')) window.__state = state; // testing only

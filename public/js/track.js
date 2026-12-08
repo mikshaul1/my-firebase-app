@@ -12,8 +12,8 @@ const CONTROL = [
   [330, 1250], [210, 1430], [400, 1600], [800, 1600]
 ];
 
-export const HALF_WIDTH = 85;   // half the asphalt width
-export const RUNOFF = 55;       // runoff area up to the wall
+export const HALF_WIDTH = 95;   // half the asphalt width
+export const RUNOFF = 60;       // runoff area up to the wall
 export const SPACING = 10;      // distance between samples (world units)
 
 function catmull(p0, p1, p2, p3, t) {
@@ -121,6 +121,31 @@ function strokeTrack(ctx, width, style, dash) {
 
 function rng(seed) {
   return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+}
+
+/** repeating city tile – fills the view beyond the pre-rendered map edges */
+let tile = null;
+export function cityTile() {
+  if (tile) return tile;
+  const S = 600, cv = document.createElement('canvas');
+  cv.width = cv.height = S;
+  const g = cv.getContext('2d'), r = rng(7);
+  const neon = ['#ff2e88', '#19e6ff', '#ffd23f', '#b26bff', '#3cff78'];
+  g.fillStyle = '#0c0920'; g.fillRect(0, 0, S, S);
+  g.fillStyle = 'rgba(255,255,255,0.03)';
+  g.fillRect(0, 0, S, 30); g.fillRect(0, 0, 30, S); g.fillRect(0, 300, S, 30); g.fillRect(300, 0, 30, S);
+  for (let qx = 0; qx < 2; qx++) for (let qy = 0; qy < 2; qy++) {
+    const bx = 50 + qx * 300 + r() * 40, by = 50 + qy * 300 + r() * 40;
+    const bw = 120 + r() * 80, bh = 120 + r() * 80, c = neon[Math.floor(r() * neon.length)];
+    g.fillStyle = '#17112e'; g.fillRect(bx, by, bw, bh);
+    g.strokeStyle = c; g.globalAlpha = 0.55; g.lineWidth = 3; g.strokeRect(bx + 4, by + 4, bw - 8, bh - 8);
+    g.globalAlpha = 0.25; g.fillStyle = c;
+    for (let wy = by + 16; wy < by + bh - 16; wy += 22)
+      for (let wx = bx + 16; wx < bx + bw - 16; wx += 22) if (r() > 0.45) g.fillRect(wx, wy, 8, 8);
+    g.globalAlpha = 1;
+  }
+  tile = cv;
+  return tile;
 }
 
 let cache = null;

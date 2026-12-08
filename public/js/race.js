@@ -1,5 +1,5 @@
 // Race management: game loop, start lights, laps, positions, HUD, camera, minimap
-import { TRACK, renderTrack, gridSlot } from './track.js';
+import { TRACK, renderTrack, gridSlot, cityTile } from './track.js';
 import { Car, collide, drawCar, PX_TO_KMH } from './car.js';
 import { AIDriver } from './ai.js';
 import { readInput } from './input.js';
@@ -149,7 +149,15 @@ export class Race {
 
     this.time += dt;
     const p = this.player;
-    if (!p.finished && !this.autopilot) p.input = readInput();
+    if (!p.finished && !this.autopilot) {
+      // smooth steering: the wheel turns gradually and centres faster; gentler at high speed
+      const inp = readInput();
+      const t = inp.steer;
+      const rate = (t === 0 || Math.sign(t) !== Math.sign(p.steerCur)) ? 8 : 3.2;
+      p.steerCur += Math.max(-rate * dt, Math.min(rate * dt, t - p.steerCur));
+      const speedRatio = Math.min(1, Math.max(0, p.forwardSpeed) / p.maxSpeed);
+      p.input = { gas: inp.gas, brake: inp.brake, steer: p.steerCur * (1 - 0.3 * speedRatio) };
+    }
     else this.playerAI.update(dt, this.cars);
     for (const ai of this.ais) ai.update(dt, this.cars);
     for (const c of this.cars) c.update(dt);
@@ -242,6 +250,10 @@ export class Race {
     ctx.fillRect(0, 0, cv.width, cv.height);
     ctx.setTransform(z, 0, 0, z, cv.width / 2 - this.cam.x * z + shake, cv.height / 2 - this.cam.y * z + shake);
     const b = this.bg.bounds;
+    if (!this.pattern) this.pattern = ctx.createPattern(cityTile(), 'repeat');
+    const hw = cv.width / 2 / z + 50, hh = cv.height / 2 / z + 50;
+    ctx.fillStyle = this.pattern;
+    ctx.fillRect(this.cam.x - hw, this.cam.y - hh, hw * 2, hh * 2);
     ctx.drawImage(this.bg.canvas, b.minX, b.minY, b.maxX - b.minX, b.maxY - b.minY);
     for (const c of this.cars) if (!c.isPlayer) drawCar(ctx, c);
     drawCar(ctx, p);

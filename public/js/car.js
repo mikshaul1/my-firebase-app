@@ -21,6 +21,7 @@ export class Car {
     this.offTrack = false;
     this.wallHit = 0;
     this.input = { gas: 0, brake: 0, steer: 0 };
+    this.steerCur = 0;            // smoothed steering (player)
 
     // driver stats → physical parameters
     this.maxSpeed = 820 + driver.speed * 12;
@@ -41,7 +42,7 @@ export class Car {
     let vf = this.vx * fx + this.vy * fy;      // forward
     let vl = -this.vx * fy + this.vy * fx;     // lateral
 
-    const surfaceMax = this.offTrack ? this.maxSpeed * 0.45 : this.maxSpeed;
+    const surfaceMax = this.offTrack ? this.maxSpeed * 0.6 : this.maxSpeed;
 
     if (gas) vf += this.accel * gas * Math.max(0, 1 - vf / surfaceMax) * dt * 1.6;
     if (brake) {
@@ -50,7 +51,7 @@ export class Car {
     }
     // drag / rolling
     vf -= vf * (gas ? 0.05 : 0.45) * dt;
-    if (this.offTrack) vf -= vf * 1.6 * dt;
+    if (this.offTrack) vf -= vf * 0.9 * dt;
     if (vf > surfaceMax) vf -= (vf - surfaceMax) * 2.5 * dt;
 
     // steering
@@ -66,12 +67,12 @@ export class Car {
     this.x += this.vx * dt;
     this.y += this.vy * dt;
 
-    this.trackUpdate();
+    this.trackUpdate(dt);
     if (this.wallHit > 0) this.wallHit -= dt;
   }
 
   /** position on the track, track limits and walls, progress */
-  trackUpdate() {
+  trackUpdate(dt = 0) {
     const n = nearest(this.x, this.y, this.idx);
     let d = n.i - this.idx;
     if (d > TRACK.N / 2) d -= TRACK.N;
@@ -93,11 +94,17 @@ export class Car {
       this.y -= ny * s * push;
       const vn = (this.vx * nx + this.vy * ny) * s;   // velocity component into the wall
       if (vn > 0) {
-        this.vx -= nx * s * vn * 1.5;
-        this.vy -= ny * s * vn * 1.5;
+        // cancel the into-wall component (small bounce) and lose speed in proportion to impact
+        this.vx -= nx * s * vn * 1.2;
+        this.vy -= ny * s * vn * 1.2;
+        const loss = 1 - Math.min(0.45, vn / 1600);
+        this.vx *= loss; this.vy *= loss;
       }
-      this.vx *= 0.6; this.vy *= 0.6;
-      if (vn > 60) this.wallHit = 0.3;
+      // slide along the wall: gently turn the car parallel to the track
+      let d = h - this.angle;
+      d = Math.atan2(Math.sin(d), Math.cos(d));
+      if (Math.abs(d) < Math.PI / 2) this.angle += d * Math.min(1, 5 * dt);
+      if (vn > 120) this.wallHit = 0.25;
     }
   }
 }
